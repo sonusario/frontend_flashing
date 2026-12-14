@@ -2,7 +2,7 @@
 // Pages are network-first (so updates show up), everything else from this
 // site is cache-first and refreshed in the background.
 
-const CACHE = 'frontend-flashing-v2';
+const CACHE = 'frontend-flashing-v3';
 const FILES = ['./', './index.html', './sw.js'];
 
 self.addEventListener('install', event => {

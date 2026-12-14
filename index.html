@@ -55,7 +55,7 @@ code { background: var(--panel2); border-radius: 4px; padding: 0 4px; }
 .task { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
 .task-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .task-head h1 { margin: 0; font-size: 18px; }
-.unit { color: var(--flash); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.unit { color: var(--muted); font-size: 14px; }
 .lvl { color: var(--muted); font-size: 12px; margin-left: auto; }
 .prompt { margin: 8px 0 10px; font-size: 15px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -89,7 +89,6 @@ button.quiet:hover:not(:disabled) { color: var(--text); }
 @media (max-width: 1099px) {
   .work { display: flex; flex-direction: column; }
   .col { display: contents; }
-  .help { order: -1; }
 }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -106,15 +105,15 @@ button.quiet:hover:not(:disabled) { color: var(--text); }
 #showSeg button[data-show="tgt"][aria-pressed="true"] { background: var(--flash); color: #1a1400; }
 #vpSeg { display: none; }
 
-.views { display: flex; gap: 12px; align-items: flex-start; padding: 10px; }
+.views { display: flex; gap: 12px; align-items: flex-start; padding: 10px; background: var(--panel2); border-radius: 0 0 var(--radius) var(--radius); }
 .vp { margin: 0; min-width: 0; }
 .vp.land { flex: 1.7778 1 0; }
 .vp.port { flex: .5625 1 0; }
 .vp figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; }
 .vp .badge { display: none; color: #1a1400; background: var(--flash); border-radius: 4px; padding: 0 5px; font-weight: 600; }
 .views.target .badge { display: inline; }
-.screen { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-.views.target .screen { border-color: var(--flash); }
+.screen { position: relative; overflow: hidden; border-radius: 4px; background: #fff; }
+.views.target .screen { outline: 2px solid var(--flash); }
 .vp.land .screen { aspect-ratio: 16 / 9; }
 .vp.port .screen { aspect-ratio: 9 / 16; }
 .screen iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; transform: scale(var(--s, .5)); background: #fff; }
@@ -130,10 +129,12 @@ button.quiet:hover:not(:disabled) { color: var(--text); }
 }
 
 /* ---------------------------------------------------------------- help: Context and Hint */
+.help { margin: 10px -14px -12px; border-top: 1px solid var(--line); }
+.help .panel-head { border-bottom: 0; padding: 4px 14px; min-height: 0; }
+.help .help-body { border-top: 1px solid var(--line); }
 .help .tabs { margin-left: 4px; }
 .help-body { padding: 8px 12px 12px; overflow: auto; }
-@media (max-width: 1099px) { .help-body { max-height: 42vh; } }
-@media (min-width: 1100px) { .help-body { max-height: calc(100dvh - 120px); } }
+.help-body { max-height: 42vh; max-height: 42dvh; }
 .help h3 { margin: 10px 0 4px; font-size: 13px; }
 .help ul { margin: 0; padding-left: 18px; }
 .help li { margin: 3px 0; }
@@ -187,7 +188,7 @@ dialog pre { background: var(--code-bg); border: 1px solid var(--line); border-r
 .about-log { margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .about-log li { margin: 0 0 4px; }
 .about-log time { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
-.path-unit { margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--flash); text-transform: uppercase; letter-spacing: .05em; }
+.path-unit { margin: 12px 0 2px; font-size: 14px; font-weight: 600; color: var(--text); }
 .path-list { list-style: none; margin: 0; padding: 0; }
 .path-list li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .path-list .state { color: var(--muted); white-space: nowrap; }
@@ -210,8 +211,8 @@ dialog pre { background: var(--code-bg); border: 1px solid var(--line); border-r
 <section class="task" id="task">
   <div id="result" class="result" hidden></div>
   <div class="task-head">
-    <span class="unit" id="cardUnit"></span>
     <h1 id="cardTitle"></h1>
+    <span class="unit" id="cardUnit"></span>
     <span class="lvl" id="cardLevel"></span>
   </div>
   <p class="prompt" id="prompt"></p>
@@ -222,6 +223,19 @@ dialog pre { background: var(--code-bg); border: 1px solid var(--line); border-r
     <button id="submitBtn" class="primary" title="Ctrl+Enter">Submit</button>
   </div>
   <div id="answer" class="answer" hidden></div>
+  <section class="help" id="help">
+    <div class="panel-head">
+      <span>Help</span>
+      <div class="tabs" id="aidTabs" role="tablist">
+        <button data-aid="context" role="tab" aria-selected="false" title="Exact target values and every difference, updated as you type">Context</button><button data-aid="hint" role="tab" aria-selected="false" title="A short reference for this topic">Hint</button>
+      </div>
+      <span class="spacer"></span>
+      <span id="contextState"></span>
+      <button id="helpClose" class="icon" title="Close" aria-label="Close help" hidden>×</button>
+    </div>
+    <div class="help-body" id="contextBody" role="tabpanel" hidden></div>
+    <div class="help-body doc" id="hintBody" role="tabpanel" hidden></div>
+  </section>
 </section>
 
 <div class="work" id="work">
@@ -240,19 +254,6 @@ dialog pre { background: var(--code-bg); border: 1px solid var(--line); border-r
         <figure class="vp land"><figcaption>16:9 <span class="badge">Target</span></figcaption><div class="screen" id="screenLand"></div></figure>
         <figure class="vp port"><figcaption>9:16 <span class="badge">Target</span></figcaption><div class="screen" id="screenPort"></div></figure>
       </div>
-    </section>
-    <section class="panel help" id="help">
-      <div class="panel-head">
-        <span>Help</span>
-        <div class="tabs" id="aidTabs" role="tablist">
-          <button data-aid="context" role="tab" aria-selected="false" title="Exact target values and every difference, updated as you type">Context</button><button data-aid="hint" role="tab" aria-selected="false" title="A short reference for this topic">Hint</button>
-        </div>
-        <span class="spacer"></span>
-        <span id="contextState"></span>
-        <button id="helpClose" class="icon" title="Close" aria-label="Close help" hidden>×</button>
-      </div>
-      <div class="help-body" id="contextBody" role="tabpanel" hidden></div>
-      <div class="help-body doc" id="hintBody" role="tabpanel" hidden></div>
     </section>
   </div>
   <div class="col">
@@ -1987,7 +1988,7 @@ function init() {
           const m = o.buildRe.exec(await res.text());
           if (m) { name = m[1]; newer = newer || m[1] !== o.build; }
         } else if (live && mine && live - mine > 1000) newer = true;
-        if (newer) { say((name ? `Build ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
+        if (newer) { say((name ? `Version ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
         else { say('Up to date' + (o.build ? ` · build ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
       } catch (e) {
         say("Couldn't reach the site. Try again when online.");
